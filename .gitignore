@@ -1,0 +1,10 @@
+ai-worker/facefusion/.assets/
+ai-worker/facefusion/.caches/
+ai-worker/facefusion/.jobs/
+ai-worker/facefusion/.temp/
+ai-worker/facefusion/*.mp4
+ai-worker/facefusion/*.jpg
+ai-worker/facefusion/*.png
+ai-worker/storage/
+backend/storage/app/private/video-jobs/
+

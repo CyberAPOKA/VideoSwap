@@ -5,8 +5,13 @@ services:
     working_dir: /app
     volumes:
       - ./frontend:/app
+      - /app/node_modules
     ports:
       - "9000:3000"
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+      WATCHPACK_POLLING: "true"
+      NUXT_PUBLIC_API_BASE_URL: http://localhost:9001/api
     command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
     depends_on:
       - backend
@@ -21,7 +26,7 @@ services:
       - ./backend:/var/www
     ports:
       - "9001:8000"
-    command: sh -c "composer install && php artisan serve --host=0.0.0.0 --port=8000"
+    command: sh -c "composer install && php artisan serve --host=0.0.0.0 --port=8000 --no-reload"
     depends_on:
       - mysql
     environment:
@@ -31,6 +36,9 @@ services:
       DB_DATABASE: videoswap
       DB_USERNAME: videoswap
       DB_PASSWORD: videoswap
+      AI_WORKER_URL: http://ai-worker:8000
+      BACKEND_INTERNAL_CALLBACK_BASE_URL: http://backend:8000/api/v1/internal
+      PHP_CLI_SERVER_WORKERS: 4
 
   ai-worker:
     build:
@@ -40,9 +48,16 @@ services:
     working_dir: /app
     volumes:
       - ./ai-worker:/app
+      - ./backend/storage:/var/www/storage
     ports:
       - "9002:8000"
-    command: sh -c "pip install -r requirements.txt && uvicorn main:app --host 0.0.0.0 --port 8000 --reload"
+    command: sh -c "[ -f /app/.facefusion_deps_installed ] || (sh /app/install-facefusion.sh && touch /app/.facefusion_deps_installed); uvicorn main:app --host 0.0.0.0 --port 8000 --reload"
+    environment:
+      APP_ENV: local
+      BACKEND_INTERNAL_URL: http://backend:8000/api/v1/internal
+      FACEFUSION_PATH: /app/facefusion/facefusion.py
+      FACEFUSION_EXECUTION_PROVIDER: cpu
+      FACEFUSION_TIMEOUT_SECONDS: 3600
 
   mysql:
     image: mysql:8.4

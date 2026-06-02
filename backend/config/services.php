@@ -1,7 +1,6 @@
 <?php
 
 return [
-
     /*
     |--------------------------------------------------------------------------
     | Third Party Services
@@ -14,6 +13,10 @@ return [
     |
     */
 
+    'ai_worker' => [
+        'url' => env('AI_WORKER_URL', 'http://ai-worker:8000'),
+    ],
+    
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

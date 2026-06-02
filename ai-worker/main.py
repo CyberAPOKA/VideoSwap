@@ -1,10 +1,7 @@
 from fastapi import FastAPI
 
-app = FastAPI()
+from app.api.routes import router
 
-@app.get("/")
-def health():
-    return {
-        "service": "VideoSwap AI Worker",
-        "status": "running"
-    }
+app = FastAPI(title="VideoSwap AI Worker", version="1.0.0")
+
+app.include_router(router)
